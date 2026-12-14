@@ -1,0 +1,4 @@
+<resources>
+    <string name="navigation_label">Nawigacja Smart Ramki</string>
+    <string name="navigation_description">Pokazuje przyciski Wstecz i Ramka poza dashboardem. Przeciągnij kropki, aby je przesunąć. Usługa nie odczytuje zawartości ekranu.</string>
+</resources>

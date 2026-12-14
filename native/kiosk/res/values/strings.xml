@@ -1,0 +1,4 @@
+<resources>
+    <string name="navigation_label">Smart Ramka navigation</string>
+    <string name="navigation_description">Shows Back and Frame buttons outside the dashboard. Drag the dots to move them. The service does not read screen contents.</string>
+</resources>
