@@ -4,15 +4,18 @@ For local development, follow the [development instructions](../README.md#develo
 
 ## Configure a separate installation
 
-- Use a Cloudflare Worker with a custom HTTPS domain, a D1 database bound as `RAMKA_DATA` and static files from `dist`. Set the domain, database and Worker identifiers in [wrangler.json](../wrangler.json). The [deployment workflow](../.github/workflows/deploy.yml) reads the Worker name from this file.
-- Add `"vars": { "CANONICAL_ORIGIN": "https://frame.example.org" }` at the top level of the same file. Replace the example with your HTTPS origin, without a trailing slash. Use its hostname alone in `routes[0].pattern`.
+Run these commands from the repository root after installing dependencies.
+
+```sh
+pnpm exec wrangler login --use-keyring
+cp -n wrangler.json wrangler.local.json
+```
+
+- Edit only the ignored `wrangler.local.json`. Set `account_id`, the Worker `name`, the hostname in `routes[0].pattern` and your D1 database name and UUID. Keep the binding `RAMKA_DATA`. Use a domain on your Cloudflare account.
+- Add `"vars": { "CANONICAL_ORIGIN": "https://frame.example.org" }` at the top level, replacing the example with the same HTTPS host and no trailing slash.
 - Build the [Android kiosk](../native/kiosk/README.md) with `RAMKA_ORIGIN=https://frame.example.org bash native/kiosk/build.sh` using the same origin. Keep the `/ramka/` base path. Deploy the Worker first. Then install the APK and [pair a phone](frame-setup.md).
 - Provision a unique device key on hardware you administer. The kiosk reads 32 random bytes encoded as 43 unpadded base64url characters from its private `no_backup/device-key` file. An APK install alone cannot provision it.
 - Store `DEVICE_KEY_SHA256` as a Worker secret containing the lowercase hex SHA-256 digest of the 43 characters, without a newline. Set `SETTINGS_ENCRYPTION_KEY` to an independent 32-byte key encoded as unpadded base64url. Back it up privately. Losing it makes encrypted assets unreadable.
-
-## Keep production details out of Git
-
-For an existing Worker and domain, leave the placeholders in Git and set the GitHub environment secret `RAMKA_TARGET` in `production` to a JSON object such as `{"host":"frame.example.org","database":"frame-db","id":"<D1 database UUID>"}`. The workflow sets the route, canonical HTTPS origin and D1 binding on the runner after tests. Keep the Worker name in `wrangler.json` aligned with your deployment. Restrict the environment to the `main` branch. The version upload preserves existing Worker variables and does not create a custom domain.
 
 ## Verify locally
 
@@ -27,9 +30,14 @@ pnpm test:e2e
 
 The Worker smoke test needs the built web assets and applies migrations to disposable local D1 storage. Browser tests use Playwright Chromium. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use an existing installation. For Android changes, also run the [native checks](../native/kiosk/README.md).
 
-## Release order
+## Deploy from your computer
 
-1. Review the outgoing diff for credentials, private paths and family data. Keep every applied [migration](../migrations) in its original order.
-2. The production GitHub environment needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Deployment is enabled by the repository variable `CLOUDFLARE_DEPLOY_ENABLED=true`. Pushes to main and manual runs on main build the assets, apply remote migrations, upload a Worker version and promote it if the revision is still current. Run the tests locally before pushing.
-3. Confirm deployment in Actions. Check that the public `/ramka/privacy` returns 200 and anonymous `/ramka/api/settings` returns 401 on your origin. Deploy pairing changes before requesting a new QR code.
-4. [Update and verify the kiosk](../native/kiosk/README.md) separately. A Worker release leaves the APK unchanged.
+For manual Wrangler commands with multiple accounts, first run `export CLOUDFLARE_ACCOUNT_ID="$(node -p "require('./wrangler.local.json').account_id")"`. The deploy script selects the configured account automatically.
+
+GitHub Actions only runs checks. A push never updates a frame or Worker. Keep your local configuration, credentials and signing keys out of Git.
+
+1. For a fresh install, create D1 and use a unique Worker name. If the Worker does not exist yet, use `pnpm exec wrangler secret put DEVICE_KEY_SHA256 --config wrangler.local.json` and accept creation when prompted. Repeat for `SETTINGS_ENCRYPTION_KEY`. Never replace these secrets on an existing installation.
+2. Review pending migrations with `pnpm exec wrangler d1 migrations list RAMKA_DATA --remote --config wrangler.local.json`. Back up existing data before schema changes. Keep applied migrations in order.
+3. Run `pnpm run deploy`. The script checks the target, runs the test suite, builds the assets, tests the Worker locally, applies pending D1 migrations and deploys with Wrangler. Use `pnpm run deploy --dry-run` to build and check without remote changes.
+4. Confirm that `/ramka/privacy` returns 200 and anonymous `/ramka/api/settings` returns 401 on your origin. Deploy pairing changes before requesting a new QR code.
+5. [Update and verify the kiosk](../native/kiosk/README.md) separately. A Worker release leaves the APK unchanged.
