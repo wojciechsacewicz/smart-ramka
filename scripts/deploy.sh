@@ -28,6 +28,7 @@ pnpm check
 pnpm test:worker
 export CLOUDFLARE_ACCOUNT_ID="$account"
 if [[ ${1:-} != --dry-run ]]; then
+  pnpm exec wrangler deployments list --config "$config" --json >/dev/null
   pnpm exec wrangler d1 migrations apply RAMKA_DATA --remote --config "$config"
 fi
 pnpm exec wrangler deploy --config "$config" --keep-vars "$@"

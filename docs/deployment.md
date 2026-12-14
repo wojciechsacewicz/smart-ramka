@@ -7,7 +7,7 @@ For local development, follow the [development instructions](../README.md#develo
 Run these commands from the repository root after installing dependencies.
 
 ```sh
-pnpm exec wrangler login --use-keyring
+pnpm exec wrangler login --use-keyring --scopes account:read user:read workers_scripts:write workers_routes:write d1:write zone:read
 cp -n wrangler.json wrangler.local.json
 ```
 
@@ -38,6 +38,6 @@ GitHub Actions only runs checks. A push never updates a frame or Worker. Keep yo
 
 1. For a fresh install, create D1 and use a unique Worker name. If the Worker does not exist yet, use `pnpm exec wrangler secret put DEVICE_KEY_SHA256 --config wrangler.local.json` and accept creation when prompted. Repeat for `SETTINGS_ENCRYPTION_KEY`. Never replace these secrets on an existing installation.
 2. Review pending migrations with `pnpm exec wrangler d1 migrations list RAMKA_DATA --remote --config wrangler.local.json`. Back up existing data before schema changes. Keep applied migrations in order.
-3. Run `pnpm run deploy`. The script checks the target, runs the test suite, builds the assets, tests the Worker locally, applies pending D1 migrations and deploys with Wrangler. Use `pnpm run deploy --dry-run` to build and check without remote changes.
+3. Run `pnpm run deploy`. The script checks the target, runs the test suite, builds the assets, tests the Worker locally, checks access to Worker deployments before applying pending D1 migrations and deploys with Wrangler. Use `pnpm run deploy --dry-run` to build and check without remote changes.
 4. Confirm that `/ramka/privacy` returns 200 and anonymous `/ramka/api/settings` returns 401 on your origin. Deploy pairing changes before requesting a new QR code.
 5. [Update and verify the kiosk](../native/kiosk/README.md) separately. A Worker release leaves the APK unchanged.
