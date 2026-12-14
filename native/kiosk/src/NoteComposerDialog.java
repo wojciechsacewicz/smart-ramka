@@ -49,8 +49,8 @@ final class NoteComposerDialog extends FrameLayout {
   // Duration mode: -1 = forever, >0 = fixed minutes
   private int selectedMinutes = 6 * 60;
   private boolean customDurationActive;
-  private int customHours = 2;
-  private int customMinuteIdx = 2; // 30m
+  private int customMinutes = 150;
+  private WheelPickerView hourWheel, minWheel;
 
   private final Listener listener;
   private final boolean dayTheme;
@@ -328,6 +328,7 @@ final class NoteComposerDialog extends FrameLayout {
     int btnBg = dayTheme ? 0x100F172A : 0x16FFFFFF;
 
     FrameLayout backdrop = new FrameLayout(context);
+    backdrop.setElevation(stepMenu.getElevation() + 1f);
     backdrop.setBackgroundColor(0xA8000000);
     backdrop.setClickable(true);
     backdrop.setOnClickListener(v -> closeCustomPicker());
@@ -358,10 +359,8 @@ final class NoteComposerDialog extends FrameLayout {
     wLp.topMargin = 16;
     card.addView(wheels, wLp);
 
-    WheelPickerView hourWheel = new WheelPickerView(context, fonts.text, hourLabels, FrameRegion.text("godz.", "hr"), customHours, dayTheme,
-        idx -> customHours = idx);
-    WheelPickerView minWheel = new WheelPickerView(context, fonts.text, minLabels, "min", customMinuteIdx, dayTheme,
-        idx -> customMinuteIdx = idx);
+    hourWheel = new WheelPickerView(context, fonts.text, hourLabels, FrameRegion.text("godz.", "hr"), dayTheme);
+    minWheel = new WheelPickerView(context, fonts.text, minLabels, "min", dayTheme);
 
     LinearLayout.LayoutParams hwLp = new LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1f);
     hwLp.rightMargin = 12;
@@ -385,9 +384,9 @@ final class NoteComposerDialog extends FrameLayout {
     Button okBtn = makeToolButton(context, FrameRegion.text("Ustaw czas", "Set duration"), 0xFF007AFF, 0, 0xFFFFFFFF);
     okBtn.setTextSize(TypedValue.COMPLEX_UNIT_PX, 19);
     okBtn.setOnClickListener(v -> {
-      int total = customHours * 60 + MINUTE_STEPS[customMinuteIdx];
-      if (total <= 0) total = 15;
-      selectedMinutes = total;
+      int total = hourWheel.getSelectedIndex() * 60 + MINUTE_STEPS[minWheel.getSelectedIndex()];
+      customMinutes = Math.max(15, total);
+      selectedMinutes = customMinutes;
       customDurationActive = true;
       updateTtlButtons();
       closeCustomPicker();
@@ -398,25 +397,33 @@ final class NoteComposerDialog extends FrameLayout {
     return backdrop;
   }
 
+  private void hideKeyboard() {
+    customInput.clearFocus();
+    android.view.inputmethod.InputMethodManager keyboard = (android.view.inputmethod.InputMethodManager)
+        getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+    keyboard.hideSoftInputFromWindow(getWindowToken(), 0);
+  }
+
   private void openCustomPicker() {
-    customPickerOverlay.animate().cancel();
-    customPickerOverlay.setVisibility(View.VISIBLE);
-    customPickerOverlay.setAlpha(0f);
-    View panel = ((FrameLayout)customPickerOverlay).getChildAt(0);
-    panel.setPivotX(420);
-    panel.setPivotY(panel.getHeight());
-    panel.setScaleX(.88f);
-    panel.setScaleY(.88f);
-    panel.animate().scaleX(1).scaleY(1).setDuration(240).setInterpolator(EASE_OUT).start();
-    customPickerOverlay.setTranslationY(22);
-    customPickerOverlay.animate().alpha(1f).translationY(0)
-        .setDuration(190).setInterpolator(EASE_OUT).start();
+    hideKeyboard();
+    hourWheel.setSelectedIndex(customMinutes / 60);
+    minWheel.setSelectedIndex(customMinutes % 60 / 15);
+    customPickerOverlay.setVisibility(VISIBLE);
+    View panel = ((FrameLayout) customPickerOverlay).getChildAt(0);
+    panel.animate().cancel();
+    panel.setScaleX(.95f);
+    panel.setScaleY(.95f);
+    panel.setTranslationY(12);
+    panel.animate().scaleX(1).scaleY(1).translationY(0).setDuration(180).setInterpolator(EASE_OUT).start();
   }
 
   private void closeCustomPicker() {
-    customPickerOverlay.animate().alpha(0f).translationY(12)
-        .setDuration(150).setInterpolator(EASE_OUT)
-        .withEndAction(() -> customPickerOverlay.setVisibility(View.GONE)).start();
+    customPickerOverlay.setVisibility(GONE);
+  }
+
+  private void showDrawStep() {
+    hideKeyboard();
+    transition(stepMenu, stepDraw, 1);
   }
 
   private View buildStepDraw(Context context) {
@@ -451,7 +458,7 @@ final class NoteComposerDialog extends FrameLayout {
     LinearLayout toolPill = new LinearLayout(context);
     toolPill.setOrientation(LinearLayout.HORIZONTAL);
     toolPill.setGravity(Gravity.CENTER_VERTICAL);
-    toolPill.setPadding(8, 6, 8, 6);
+    toolPill.setPadding(5, 5, 5, 5);
     toolPill.setBackground(roundBox(barBg, 28, barBorder));
 
     Object[][] tools = {
@@ -476,7 +483,7 @@ final class NoteComposerDialog extends FrameLayout {
       if (i > 0) tlp.leftMargin = 4;
       toolPill.addView(tb, tlp);
     }
-    topBar.addView(toolPill);
+    topBar.addView(toolPill, new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, 50));
 
     for (int color : INK_COLORS) {
       View dot = new View(context);
@@ -564,14 +571,6 @@ final class NoteComposerDialog extends FrameLayout {
     else confirmIf(hasDraft(), FrameRegion.text("Odrzucić szkic?", "Discard draft?"), FrameRegion.text("Odrzuć", "Discard"), listener::onDismiss);
   }
 
-  private void showDrawStep() {
-    customInput.clearFocus();
-    android.view.inputmethod.InputMethodManager keyboard = (android.view.inputmethod.InputMethodManager)
-        getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
-    keyboard.hideSoftInputFromWindow(getWindowToken(), 0);
-    transition(stepMenu, stepDraw, 1);
-  }
-
   private void showMenuStep() {
     transition(stepDraw, stepMenu, -1);
   }
@@ -656,9 +655,8 @@ final class NoteComposerDialog extends FrameLayout {
       UiIcons.Kind icon = (UiIcons.Kind) meta[1];
       boolean active = t == pad.getTool();
       int fg = active ? 0xFFFFFFFF : inkMain;
-      if (active) tb.setBackground(roundBox(0xFF007AFF, 22, 0));
+      if (active) tb.setBackground(roundBox(0xFF007AFF, 20, 0));
       else tb.setBackgroundColor(Color.TRANSPARENT);
-      if (tb.isSelected() != active) tb.animate().translationY(active ? -2.5f : 0).setDuration(150).start();
       tb.setSelected(active);
       tb.setTextColor(fg);
       tb.setCompoundDrawables(UiIcons.drawable(icon, 24, fg), null, null, null);

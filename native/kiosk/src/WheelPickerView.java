@@ -10,21 +10,11 @@ import android.view.MotionEvent;
 import android.view.VelocityTracker;
 import android.view.View;
 
-/**
- * 60 Hz iPhone-style animated slot-machine drum picker (UIDatePicker aesthetic).
- * Supports 1:1 finger tracking, velocity fling with exponential deceleration,
- * rubber-banding at ends, smooth snap-to-item physics, and 3D perspective scale/alpha falloff.
- */
 final class WheelPickerView extends View implements Choreographer.FrameCallback {
-  interface Listener {
-    void onValueChanged(int index);
-  }
-
   private static final float ITEM_H = 54f;
 
   private final String[] labels;
   private final String unit;
-  private final Listener listener;
   private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
   private final Paint unitPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
   private final Paint pillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -42,15 +32,10 @@ final class WheelPickerView extends View implements Choreographer.FrameCallback 
   private boolean frameScheduled;
   private long lastNanos;
 
-  WheelPickerView(Context context, Typeface tf, String[] labels, String unit, int initialIndex, boolean dayTheme, Listener listener) {
+  WheelPickerView(Context context, Typeface tf, String[] labels, String unit, boolean dayTheme) {
     super(context);
     this.labels = labels;
     this.unit = unit;
-    this.listener = listener;
-    this.selectedIndex = Math.max(0, Math.min(labels.length - 1, initialIndex));
-    this.scrollY = this.selectedIndex * ITEM_H;
-    this.targetY = this.scrollY;
-
     textPaint.setTypeface(tf);
     textPaint.setTextAlign(Paint.Align.CENTER);
     textPaint.setColor(dayTheme ? 0xFF0F172A : 0xFFFFFFFF);
@@ -65,6 +50,8 @@ final class WheelPickerView extends View implements Choreographer.FrameCallback 
   int getSelectedIndex() { return selectedIndex; }
 
   void setSelectedIndex(int idx) {
+    if (frameScheduled) Choreographer.getInstance().removeFrameCallback(this);
+    frameScheduled = dragging = false;
     selectedIndex = Math.max(0, Math.min(labels.length - 1, idx));
     scrollY = selectedIndex * ITEM_H;
     targetY = scrollY;
@@ -125,11 +112,7 @@ final class WheelPickerView extends View implements Choreographer.FrameCallback 
   }
 
   private void updateSelectedFromScroll() {
-    int idx = Math.max(0, Math.min(labels.length - 1, Math.round(scrollY / ITEM_H)));
-    if (idx != selectedIndex) {
-      selectedIndex = idx;
-      if (listener != null) listener.onValueChanged(selectedIndex);
-    }
+    selectedIndex = Math.max(0, Math.min(labels.length - 1, Math.round(scrollY / ITEM_H)));
   }
 
   private void startLoop() {
