@@ -16,6 +16,10 @@ Use Node 24 and pnpm 9. Run `pnpm install --frozen-lockfile`, then `pnpm dev`. O
 
 [Architecture](docs/architecture.md) · [Running the tests](docs/deployment.md#verify-locally)
 
+## Artwork
+
+The three sky backgrounds, holiday light filaments, five note icons and Android launcher icon were generated with Google Nano Banana for Smart Ramka.
+
 ## License
 
 Smart Ramka's original code is licensed under [GPL-3.0-only](LICENSE). Intern is distributed under the [SIL Open Font License](public/fonts/OFL.txt). See the [third-party notices](native/kiosk/assets/third-party-notices.txt) for the glass rendering credits.
