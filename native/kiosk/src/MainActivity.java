@@ -93,7 +93,8 @@ public class MainActivity extends Activity {
       Log.i(TAG, "Two-finger hold: opening controls");
       FrameDialog.show(new AlertDialog.Builder(MainActivity.this, currentIsDay
           ? android.R.style.Theme_Material_Light_Dialog_Alert : android.R.style.Theme_Material_Dialog_Alert)
-          .setTitle(Deployment.LAN_CONTROL ? "Smart Ramka · " + RemoteControlServer.localLanIp() + ":" + RemoteControlServer.PORT : "Smart Ramka")
+          .setTitle("Smart Ramka " + Deployment.VERSION + (Deployment.LAN_CONTROL
+              ? " · " + RemoteControlServer.localLanIp() + ":" + RemoteControlServer.PORT : ""))
           .setItems(new String[] {FrameRegion.text("Ekran główny Androida", "Android home"), FrameRegion.text("Ustawienia", "Settings"), FrameRegion.text("Ustawienia Wi-Fi", "Wi-Fi settings"), FrameRegion.text("Odśwież dane", "Refresh"), FrameRegion.text("Połącz telefon", "Connect phone")},
               (dialog, which) -> {
                 if (which == 0) openLauncher();

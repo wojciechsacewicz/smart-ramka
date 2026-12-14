@@ -25,6 +25,4 @@ Keep the QR code, pairing URL and screenshots private. If the code expires, star
 
 The tested BLOW Frameo 79-702 has a 1280 × 800 display at 160 dpi, Allwinner A33, Mali-400 MP, 1 GB of RAM and Android 6.0.1 (API 23). Allow the app to modify system settings so the night schedule can change the screen timeout.
 
-**Never factory-reset this frame, clear app storage or uninstall the kiosk.** These actions remove its private device key. Update in place with the original signing key.
-
 If the frame is offline, check Wi-Fi from the two-finger menu. If you enabled LAN control, check [LAN health](../native/kiosk/README.md#verify-the-frame) before attempting an update.

@@ -21,7 +21,7 @@ The physical frame draws directly on Android Canvas. A phone edits the frame thr
 
 [Open-Meteo](https://open-meteo.com/) supplies the forecast. The Worker caches it by location for 15 minutes. The native client requests `/ramka/api/weather?range=week` and keeps a local snapshot for outages. It drops stale forecasts older than 24 hours.
 
-[Forecast](../native/kiosk/src/Forecast.java) prepares the sky and weather layers off the UI thread. [StandByView](../native/kiosk/src/StandByView.java) requests frames while the scene moves. The [benchmarks](../native/kiosk/benchmarks/README.md) separate rendering work from network time.
+[Forecast](../native/kiosk/src/Forecast.java) prepares the sky and weather layers off the UI thread. [StandByView](../native/kiosk/src/StandByView.java) requests frames while the scene moves.
 
 [NightBrightness](../native/kiosk/src/NightBrightness.java) uses the selected coordinates and time zone after regional setup. [ScreenSchedule](../native/kiosk/src/ScreenSchedule.java) follows the saved local sleep window. It releases the keep-awake flag and sets a 15-second screen timeout at night, then restores the previous timeout.
 

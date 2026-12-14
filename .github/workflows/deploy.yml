@@ -27,6 +27,25 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm test:worker
+      - name: Configure private deployment target
+        env:
+          RAMKA_TARGET: ${{ secrets.RAMKA_TARGET }}
+        run: |
+          if [[ -z "$RAMKA_TARGET" ]]; then
+            jq -e '.routes[0].pattern != "frame.example.com" and .d1_databases[0].database_id != "00000000-0000-0000-0000-000000000000"' wrangler.json >/dev/null
+            exit 0
+          fi
+          for key in host database id; do
+            value=$(jq -er --arg key "$key" '.[$key] | select(type == "string" and test("^[A-Za-z0-9._-]+$"))' <<< "$RAMKA_TARGET")
+            echo "::add-mask::$value"
+          done
+          jq --argjson target "$RAMKA_TARGET" '
+            .routes[0].pattern = $target.host |
+            .vars.CANONICAL_ORIGIN = ("https://" + $target.host) |
+            .d1_databases[0].database_name = $target.database |
+            .d1_databases[0].database_id = $target.id
+          ' wrangler.json > wrangler.production.json
+          mv wrangler.production.json wrangler.json
       - name: Deploy the current main revision
         shell: bash
         run: |
@@ -38,7 +57,7 @@ jobs:
           pnpm exec wrangler d1 migrations apply RAMKA_DATA --remote
           upload_output=$(mktemp)
           trap 'rm -f "$upload_output"' EXIT
-          WRANGLER_OUTPUT_FILE_PATH="$upload_output" pnpm exec wrangler versions upload
+          WRANGLER_OUTPUT_FILE_PATH="$upload_output" pnpm exec wrangler versions upload --keep-vars --message "$GITHUB_SHA"
           worker_name=$(jq -er '.name | select(test("^[a-z0-9-]+$"))' wrangler.json)
           version_id=$(jq -ser --arg worker "$worker_name" '
             [.[] | select(.type == "version-upload" and .version == 1 and .worker_name == $worker)]

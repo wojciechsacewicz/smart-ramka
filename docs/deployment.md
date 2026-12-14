@@ -10,6 +10,10 @@ For local development, follow the [development instructions](../README.md#develo
 - Provision a unique device key on hardware you administer. The kiosk reads 32 random bytes encoded as 43 unpadded base64url characters from its private `no_backup/device-key` file. An APK install alone cannot provision it.
 - Store `DEVICE_KEY_SHA256` as a Worker secret containing the lowercase hex SHA-256 digest of the 43 characters, without a newline. Set `SETTINGS_ENCRYPTION_KEY` to an independent 32-byte key encoded as unpadded base64url. Back it up privately. Losing it makes encrypted assets unreadable.
 
+## Keep production details out of Git
+
+For an existing Worker and domain, leave the placeholders in Git and set the GitHub environment secret `RAMKA_TARGET` in `production` to a JSON object such as `{"host":"frame.example.org","database":"frame-db","id":"<D1 database UUID>"}`. The workflow sets the route, canonical HTTPS origin and D1 binding on the runner after tests. Keep the Worker name in `wrangler.json` aligned with your deployment. Restrict the environment to the `main` branch. The version upload preserves existing Worker variables and does not create a custom domain.
+
 ## Verify locally
 
 Use the Node release in [.node-version](../.node-version) and the pnpm version in [package.json](../package.json).

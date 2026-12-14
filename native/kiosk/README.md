@@ -6,14 +6,14 @@ Smart Ramka runs as `app.smartramka` on Android 6.0.1. For in-place updates keep
 
 From the repository root, use JDK 17, Python 3, Android SDK Platform 34 and Build Tools 36.1.0. Set `ANDROID_HOME` to your SDK directory and `SMART_RAMKA_KEYSTORE` to an existing keystore outside Git. Supply `SMART_RAMKA_KS_PASS` through your local secret manager.
 
-For a separate deployment, export `RAMKA_ORIGIN` with the HTTPS origin configured on your Worker. Check the installed version first. The defaults live in [build.sh](build.sh). Override `KIOSK_VERSION_CODE` and `KIOSK_VERSION_NAME` for a new release. The code must exceed the installed version. The build replaces `build/smart-ramka.apk`. Keep release archives under separate names.
+For a separate deployment, export `RAMKA_ORIGIN` with the HTTPS origin configured on your Worker. Check the installed version first. The version uses the build machine’s local date (`YYYY.MM.DD`). For another release on the same day, set `KIOSK_RELEASE=2` for `YYYY.MM.DD.2`, increasing it for subsequent releases up to 99. The build derives the Android version code from the date and release number. Check that it exceeds the installed code. The build replaces `build/smart-ramka.apk`. Keep release archives under separate names.
 
 ```sh
 bash native/kiosk/build.sh
 "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify --verbose --min-sdk-version 23 native/kiosk/build/smart-ramka.apk
 ```
 
-For the JVM checks, set `JSON_JAR` to a local copy of `org.json:json:20250107` and run `bash native/kiosk/tests/run.sh` after building. The [render benchmark](benchmarks/README.md) also checks cached pixels and animation behavior.
+For the JVM checks, set `JSON_JAR` to a local copy of `org.json:json:20250107` and run `bash native/kiosk/tests/run.sh` after building.
 
 ## Verify the frame
 

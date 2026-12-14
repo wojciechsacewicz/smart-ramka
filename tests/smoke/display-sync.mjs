@@ -9,23 +9,10 @@ const { revision, display } = await initial.json();
 assert.equal(revision, 1);
 assert.equal(display.screensaver.note.text, 'Pranie do wyjęcia');
 
-const samples = process.env.BENCH_SYNC ? 40 : 1;
-const results = [[], []];
-for (let i = 0; i < samples; i++) {
-  for (const variant of [i % 2, 1 - i % 2]) {
-    const start = performance.now();
-    const response = await fetch(variant ? endpoint + '?view=display&since=' + revision : endpoint, { headers });
-    const body = await response.arrayBuffer();
-    const elapsed = performance.now() - start;
-    assert.equal(response.status, variant ? 204 : 200);
-    assert.match(response.headers.get('cache-control'), /private, no-store/);
-    if (variant) assert.equal(body.byteLength, 0);
-    results[variant].push({ ms: elapsed, bytes: body.byteLength });
-  }
-}
-if (samples > 1) {
-  for (const values of results) {
-    const sorted = values.slice(4).sort((a, b) => a.ms - b.ms);
-    console.log('Settings median (local HTTP, response body)', sorted[sorted.length / 2]);
-  }
+for (const [path, status] of [['', 200], ['?view=display&locale=1&since=' + revision, 204]]) {
+  const response = await fetch(endpoint + path, { headers });
+  assert.equal(response.status, status);
+  assert.match(response.headers.get('cache-control'), /private, no-store/);
+  if (status === 204) assert.equal(await response.text(), '');
+  else assert.equal((await response.json()).revision, revision);
 }

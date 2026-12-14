@@ -1,4 +1,5 @@
 """Generate Android build inputs without storing installation details in source."""
+from datetime import date
 import json
 import os
 from pathlib import Path
@@ -25,6 +26,15 @@ if lan not in ("0", "1"):
 android = "http://schemas.android.com/apk/res/android"
 ET.register_namespace("android", android)
 root.set("package", application)
+today = date.today()
+release = os.getenv("KIOSK_RELEASE", "1")
+if not re.fullmatch(r"[1-9][0-9]?", release):
+    raise SystemExit("KIOSK_RELEASE must be between 1 and 99")
+version = today.strftime("%Y.%m.%d") + ("" if release == "1" else "." + release)
+code = (today - date(2000, 1, 1)).days * 100 + int(release)
+root.set(f"{{{android}}}versionName", version)
+root.set(f"{{{android}}}versionCode", str(code))
+(output / "version-name").write_text(version)
 if updater:
     permission = ET.Element("uses-permission", {f"{{{android}}}name": updater + ".permission.SIGNAL_HEALTH"})
     root.insert(0, permission)
@@ -39,6 +49,7 @@ final class PhotoLimits {{
 """)
 (output / "Deployment.java").write_text(f"""package {application};
 final class Deployment {{
+  static final String VERSION = "{version}";
   static final String ORIGIN = "{origin}";
   static final String UPDATER = "{updater}";
   static final boolean LAN_CONTROL = {"true" if lan == "1" else "false"};
@@ -46,7 +57,7 @@ final class Deployment {{
 """)
 (output / "application-id").write_text(application)
 if application != namespace:
-    for folder in ("src", "tests", "benchmarks"):
+    for folder in ("src", "tests"):
         (output / folder).mkdir()
         for source in Path(folder).glob("*.java"):
             (output / source).write_text(source.read_text().replace(namespace, application))
