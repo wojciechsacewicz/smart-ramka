@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090a0d">
+  <meta name="color-scheme" content="dark">
+  <title>Smart Ramka · Ustawienia</title>
+</head>
+<body>
+<main>
+  <header>
+    <span class="brand">Smart Ramka</span>
+    <span id="step" class="step"></span>
+  </header>
+
+  <section id="pair">
+    <h1 id="pair-title">Połącz telefon</h1>
+    <p id="pair-description"></p>
+    <div id="comparison" class="card" hidden>
+      <h2 id="comparison-title"></h2>
+      <div id="code" class="code"></div>
+      <p id="comparison-hint"></p>
+    </div>
+    <div id="pair-status" class="status" role="status"></div>
+    <button id="retry-pair" type="button" class="wide" hidden></button>
+    <button id="cancel-pair" type="button" class="secondary wide" hidden></button>
+    <p id="lan-note" class="session"></p>
+  </section>
+
+  <section id="settings" hidden>
+    <h1 id="settings-title"></h1>
+
+    <details class="card" id="home">
+      <summary id="home-summary"></summary>
+      <p id="welcome" hidden></p>
+      <label for="language" id="label-language"></label>
+      <select id="language">
+        <option value="pl">Polski</option>
+        <option value="en">English</option>
+      </select>
+      <label for="city"><span id="label-city"></span> <strong id="current-location">…</strong></label>
+      <div class="row">
+        <input id="city" autocomplete="address-level2" maxlength="80">
+        <button type="button" id="city-search" class="secondary fit"></button>
+      </div>
+      <div id="locations"></div>
+      <p id="zone"></p>
+      <label for="members" id="label-members"></label>
+      <input id="members" maxlength="670" autocomplete="off">
+      <details>
+        <summary id="shortcuts-summary"></summary>
+        <label for="lunch" id="label-lunch"></label><input id="lunch" maxlength="40">
+        <label for="laundry" id="label-laundry"></label><input id="laundry" maxlength="40">
+        <label for="dishes" id="label-dishes"></label><input id="dishes" maxlength="40">
+        <label for="heart" id="label-heart"></label><input id="heart" maxlength="40">
+        <button type="button" class="secondary wide" id="defaults"></button>
+      </details>
+    </details>
+
+    <div class="card">
+      <h2 id="note-heading"></h2>
+      <p id="note-info" hidden></p>
+      <label for="note-text" id="label-note-text"></label>
+      <input id="note-text" maxlength="160">
+      <div class="row">
+        <select id="note-hours">
+          <option value="keep"></option>
+          <option value="0"></option>
+          <option value="3"></option>
+          <option value="6" selected></option>
+          <option value="24"></option>
+        </select>
+        <button type="button" id="note-clear" class="secondary fit"></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 id="photos-heading"></h2>
+        <span id="photo-capacity" class="capacity"></span>
+      </div>
+      <label class="check">
+        <span id="label-photo-diptych"></span>
+        <input id="photo-diptych" type="checkbox" checked>
+      </label>
+      <label class="check">
+        <span id="label-photo-crop"></span>
+        <input id="photo-crop-toggle" type="checkbox">
+      </label>
+      <label for="photo-interval" id="label-photo-interval"></label>
+      <select id="photo-interval">
+        <option value="1800"></option>
+        <option value="3600"></option>
+        <option value="10800" selected></option>
+        <option value="21600"></option>
+        <option value="43200"></option>
+        <option value="86400"></option>
+      </select>
+      <input id="photo-input" type="file" accept="image/*" multiple hidden>
+      <button id="photo-add" type="button" class="wide secondary"></button>
+      <p id="photo-progress" class="step" hidden></p>
+      <div id="photo-grid" class="photo-grid"></div>
+      <button id="photo-more" type="button" class="wide secondary" hidden></button>
+    </div>
+
+    <div class="card">
+      <h2 id="clock-heading"></h2>
+      <label id="label-clock-layout"></label>
+      <div class="segmented" role="group" id="clock-group">
+        <button type="button" id="clock-corner" data-active="true"></button>
+        <button type="button" id="clock-center" data-active="false"></button>
+      </div>
+      <label class="check">
+        <span id="label-clock-date"></span>
+        <input id="clock-date" type="checkbox" checked>
+      </label>
+      <label id="label-winter"></label>
+      <div class="segmented winter" role="group" id="winter-group">
+        <button type="button" id="winter-auto" data-active="true"></button>
+        <button type="button" id="winter-on" data-active="false"></button>
+        <button type="button" id="winter-off" data-active="false"></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 id="sleep-heading"></h2>
+      <label class="check">
+        <span id="label-sleep-enabled"></span>
+        <input id="sleep-enabled" type="checkbox" checked>
+      </label>
+      <div class="row">
+        <div>
+          <label for="sleep-start" id="label-sleep-start"></label>
+          <input id="sleep-start" type="time" value="22:00" required>
+        </div>
+        <div>
+          <label for="sleep-end" id="label-sleep-end"></label>
+          <input id="sleep-end" type="time" value="07:00" required>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="backup-card">
+      <h2 id="backup-heading"></h2>
+      <p id="backup-description"></p>
+      <div id="backup-status" class="status" role="status" hidden></div>
+      <div class="row backup-actions">
+        <button type="button" id="backup-export" class="secondary"></button>
+        <button type="button" id="backup-import" class="secondary"></button>
+      </div>
+      <input id="backup-file" type="file" accept=".zip,application/zip,application/octet-stream" hidden>
+      <button type="button" id="backup-cancel" class="danger wide" hidden></button>
+    </div>
+
+    <div id="notice" class="status" role="status" hidden></div>
+    <button id="save-all" type="button" class="wide"></button>
+    <button id="done" type="button" class="wide secondary"></button>
+    <p id="session-time" class="session"></p>
+  </section>
+
+  <section id="finished" hidden>
+    <h1 id="result"></h1>
+  </section>
+</main>
+
+<dialog id="crop-modal" class="crop-modal">
+  <div class="crop-sheet">
+    <h2 id="crop-title"></h2>
+    <p id="crop-hint" class="crop-hint"></p>
+    <div class="crop-stage-wrap">
+      <canvas id="crop-canvas" width="640" height="400"></canvas>
+    </div>
+    <div class="segmented crop-fits" role="group" id="crop-fit-group">
+      <button type="button" id="crop-fit-cover" data-active="true"></button>
+      <button type="button" id="crop-fit-blur" data-active="false"></button>
+      <button type="button" id="crop-fit-black" data-active="false"></button>
+    </div>
+    <label class="crop-zoom-label" for="crop-zoom">
+      <span id="crop-zoom-text"></span>
+      <span id="crop-zoom-value">1.0×</span>
+    </label>
+    <input id="crop-zoom" type="range" min="1" max="3" step="0.05" value="1">
+    <div class="row crop-buttons">
+      <button type="button" id="crop-reset" class="secondary fit"></button>
+      <button type="button" id="crop-cancel" class="secondary"></button>
+      <button type="button" id="crop-apply"></button>
+    </div>
+  </div>
+</dialog>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

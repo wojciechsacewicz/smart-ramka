@@ -1,5 +1,6 @@
 node_modules/
 dist/
+/android/build/
 coverage/
 playwright-report/
 test-results/
@@ -16,7 +17,7 @@ test-results/
 .audit/
 .playwright-cli/
 
-# Local frame credentials, signed releases and database exports
+# Local frame credentials, signed releases, database exports and migration backups
 device-key
 *.jks
 *.keystore
@@ -24,7 +25,9 @@ device-key
 *.pem
 *.apk
 *.idsig
-*-release-keys.zip
+*.jar
+*.zip
+*.sql
 *.sqlite
 *.sqlite-*
 *.db

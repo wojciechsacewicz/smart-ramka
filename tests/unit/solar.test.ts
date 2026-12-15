@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getSolarTimes, solarTheme, formatSolarTime, nextSunrise } from '../../src/features/theme/solar';
+import { getSolarTimes, solarTheme, formatSolarTime, nextSunrise } from '../../web/src/features/theme/solar';
 
 describe('Solar theme in Warsaw', () => {
   it('uses sunrise and sunset, not a fixed hourly interval', () => {

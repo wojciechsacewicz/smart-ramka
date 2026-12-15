@@ -1,6 +1,5 @@
-import photoLimits from '../../config/photo-limits.json' with { type: 'json' };
 import { describe, expect, it } from 'vitest';
-import { defaultDisplayPreferences, displayPreferencesSchema, settingsPatchSchema } from '../../src/features/cloud/schema';
+import { defaultDisplayPreferences, displayPreferencesSchema, settingsPatchSchema } from '../../shared/schema.ts';
 
 describe('display settings boundary', () => {
   it('defaults to 22:00 to 07:00 Warsaw sleep schedule', () => {
@@ -31,7 +30,7 @@ describe('display settings boundary', () => {
     expect(displayPreferencesSchema.safeParse({ ...defaultDisplayPreferences, sleep: { ...sleep, enabled: false } }).success).toBe(true);
   });
 
-  it('accepts only bounded opaque images or a built-in palette', () => {
+  it('accepts only opaque image UUIDs or a built-in palette', () => {
     const withBackground = (background: unknown) => ({
       ...defaultDisplayPreferences,
       screensaver: { ...defaultDisplayPreferences.screensaver, background },
@@ -47,12 +46,11 @@ describe('display settings boundary', () => {
     expect(settingsPatchSchema.safeParse({ expectedRevision: 2, secrets: 'private' }).success).toBe(false);
   });
 
-  it('bounds a large unique slideshow within the native bridge size', () => {
-    const ids = Array.from({ length: photoLimits.maxSlides }, (_, index) => '00000000-0000-4000-8000-' + String(index).padStart(12, '0'));
+  it('accepts arbitrarily large unique slideshows while rejecting empty, duplicate or invalid entries', () => {
+    const ids = Array.from({ length: 350 }, (_, index) => '00000000-0000-4000-8000-' + String(index).padStart(12, '0'));
     const background = { kind: 'slideshow', assetIds: ids, intervalSeconds: 10800, fit: 'cover' };
     const display = { ...defaultDisplayPreferences, screensaver: { ...defaultDisplayPreferences.screensaver, background } };
     expect(displayPreferencesSchema.parse(display).screensaver.background).toEqual(background);
-    expect(new TextEncoder().encode(JSON.stringify(display)).byteLength).toBeLessThan(photoLimits.maxNativeDisplayJsonChars);
     for (const invalid of [
       { ...background, assetIds: [] },
       { ...background, assetIds: [...ids, ids[0]] },

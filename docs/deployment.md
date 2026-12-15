@@ -1,43 +1,39 @@
-# Deploying Smart Ramka
+# Build and install
 
-For local development, follow the [development instructions](../README.md#development). The checked-in domain, Worker name and D1 binding are placeholders. Use your own resources for a separate deployment. The initial migration creates six tables for a fresh database. To upgrade an existing installation, verify its schema and back up D1 before applying migrations.
-
-## Configure a separate installation
-
-Run these commands from the repository root after installing dependencies.
-
-```sh
-pnpm exec wrangler login --use-keyring --scopes account:read user:read workers_scripts:write workers_routes:write d1:write zone:read
-cp -n wrangler.json wrangler.local.json
-```
-
-- Edit only the ignored `wrangler.local.json`. Set `account_id`, the Worker `name`, the hostname in `routes[0].pattern` and your D1 database name and UUID. Keep the binding `RAMKA_DATA`. Use a domain on your Cloudflare account.
-- Add `"vars": { "CANONICAL_ORIGIN": "https://frame.example.org" }` at the top level, replacing the example with the same HTTPS host and no trailing slash.
-- Build the [Android kiosk](../native/kiosk/README.md) with `RAMKA_ORIGIN=https://frame.example.org node native/kiosk/build.ts` using the same origin. Keep the `/ramka/` base path. Deploy the Worker first. Then install the APK and [pair a phone](frame-setup.md).
-- Provision a unique device key on hardware you administer. The kiosk reads 32 random bytes encoded as 43 unpadded base64url characters from its private `no_backup/device-key` file. An APK install alone cannot provision it.
-- Store `DEVICE_KEY_SHA256` as a Worker secret containing the lowercase hex SHA-256 digest of the 43 characters, without a newline. Set `SETTINGS_ENCRYPTION_KEY` to an independent 32-byte key encoded as unpadded base64url. Back it up privately. Losing it makes encrypted assets unreadable.
+Smart Ramka has no server to deploy. Installing it means checking the code, building and signing the Android APK, putting it on the frame and setting it up from a phone on the same Wi-Fi.
 
 ## Verify locally
 
-Use the Node release in [.node-version](../.node-version) and the pnpm version in [package.json](../package.json).
+Use the Node version in [.node-version](../.node-version) and the pnpm version in [package.json](../package.json).
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm check
-pnpm test:worker
+pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
-The Worker smoke test needs the built web assets and applies migrations to disposable local D1 storage. Browser tests use Playwright Chromium. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use an existing installation. For Android changes, also run the [native checks](../native/kiosk/README.md).
+`pnpm check` runs oxlint, TypeScript, the Vitest suites (root and [phone/](../phone/)) and the production builds of the browser preview and phone panel. `pnpm test:e2e` runs Playwright against the browser preview and the phone panel, building the panel first if needed. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use a Chromium you already have.
 
-## Deploy from your computer
+For Android changes, also run the JVM tests described in the [Android guide](../android/README.md#jvm-tests).
 
-For manual Wrangler commands with multiple accounts, first run `export CLOUDFLARE_ACCOUNT_ID="$(node -p "require('./wrangler.local.json').account_id")"`. The deploy script selects the configured account automatically.
+GitHub Actions runs the same checks, the Android JVM tests and a test-signed APK build. It never signs a release or touches a device.
 
-GitHub Actions only runs checks. A push never updates a frame or Worker. Keep your local configuration, credentials and signing keys out of Git.
+## Build and install the APK
 
-1. For a fresh install, create D1 and use a unique Worker name. If the Worker does not exist yet, use `pnpm exec wrangler secret put DEVICE_KEY_SHA256 --config wrangler.local.json` and accept creation when prompted. Repeat for `SETTINGS_ENCRYPTION_KEY`. Never replace these secrets on an existing installation.
-2. Review pending migrations with `pnpm exec wrangler d1 migrations list RAMKA_DATA --remote --config wrangler.local.json`. Back up existing data before schema changes. Keep applied migrations in order.
-3. Run `pnpm run deploy`. The script checks the target, runs the test suite, builds the assets, tests the Worker locally, checks access to Worker deployments before applying pending D1 migrations and deploys with Wrangler. Use `pnpm run deploy --dry-run` to build and check without remote changes.
-4. Confirm that `/ramka/privacy` returns 200 and anonymous `/ramka/api/settings` returns 401 on your origin. Deploy pairing changes before requesting a new QR code.
-5. [Update and verify the kiosk](../native/kiosk/README.md) separately. A Worker release leaves the APK unchanged.
+1. Build and sign `android/build/smart-ramka.apk` as described in the [Android guide](../android/README.md#build-and-sign). The build bundles the phone panel and checks the pinned ZXing Core JAR.
+2. Install it with the frame's Android package installer or over USB with `adb install -r`. To update in place, keep the same application ID (`app.smartramka` by default) and signing key.
+3. Grant **Modify system settings** so the sleep schedule can change the screen timeout. See [device permissions](../android/README.md#device-permissions).
+4. [Connect a phone](frame-setup.md#connect-a-phone) to set the language, city, sleep schedule and photos.
+
+Keep keystores, passwords and backup ZIPs out of Git.
+
+## Before you update
+
+Download a backup from the phone panel before installing a new build, and keep it until the frame looks right after the update. See [Back up and restore](frame-setup.md#back-up-and-restore).
+
+If you are coming from the old Cloudflare Worker version, follow the [one-time migration](migration.md) instead. It exports your data before anything changes.
+
+## Optional diagnostics
+
+A development build can include an unauthenticated LAN bridge for health checks, screenshots and Wi-Fi APK installs. It is off unless you build with `RAMKA_LAN_CONTROL=1`, and normal use never needs it. Read the [Android guide](../android/README.md#optional-development-lan-bridge) before turning it on, and use it only on a private network you trust.

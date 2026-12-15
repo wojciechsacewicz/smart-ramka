@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { extractPhotoStageConfig } from '../../src/standby/PhotoStage';
+import { extractPhotoStageConfig } from '../../web/src/standby/PhotoStage';
 import {
   buildDemoWeatherSnapshot,
   detectIceRisk,
@@ -8,7 +8,7 @@ import {
   isWinterThemeActive,
   rainSummary,
   temperatureTone,
-} from '../../src/standby/weather-intel';
+} from '../../web/src/standby/weather-intel';
 
 describe('standby weather intelligence', () => {
   it('recognizes morning window before 10:00 Warsaw time and honors query overrides', () => {

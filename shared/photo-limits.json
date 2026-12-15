@@ -1,0 +1,8 @@
+{
+  "maxPhotosPerSlide": 3,
+  "maxAssetBytes": 1048576,
+  "maxImageEdge": 2560,
+  "maxImagePixels": 3200000,
+  "editorPageSize": 36,
+  "maxInputBytes": 15000000
+}

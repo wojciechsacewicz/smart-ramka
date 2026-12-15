@@ -19,19 +19,25 @@
     "types": [
       "vite/client",
       "vitest/globals",
-      "node",
-      "@cloudflare/workers-types"
+      "node"
     ],
     "isolatedModules": true,
     "noEmit": true
   },
   "include": [
-    "src",
-    "tests/unit",
+    "web/src",
+    "shared",
+    "tests",
     "scripts",
-    "native/kiosk/*.ts",
-    "native/kiosk/tests/*.ts",
-    "tests/smoke",
-    "vite.config.ts"
+    "phone",
+    "android/*.ts",
+    "android/tests/*.ts",
+    "vite.config.ts",
+    "playwright.config.ts"
+  ],
+  "exclude": [
+    "dist",
+    "phone/dist",
+    "android/build"
   ]
 }

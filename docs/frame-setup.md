@@ -1,28 +1,49 @@
 # Using the frame
 
-These steps assume a provisioned [Android kiosk](../native/kiosk/README.md) and its matching [Worker](deployment.md). For a preview without hardware or credentials, start with the [development instructions](../README.md#development).
+This guide assumes the app is [installed](deployment.md) and the frame is on your home Wi-Fi. To try the interface without hardware, see the [browser preview](../README.md#get-started).
 
 ## At the frame
 
-- Tap the clock to open the forecast. Swipe through the hours, tap a day or choose **Now**. The forecast closes after 10 seconds, or 30 seconds after interaction.
-- Choose **Note** and tap a shortcut, type a message or choose **Draw**. Pick the duration before tapping a shortcut. Six hours is the default. **Forever** keeps it pinned.
-- Tap a pinned note and confirm with the red bin to take it down. Wait three seconds to cancel.
-- Hold two fingers for 1.5 seconds to refresh data or open Wi-Fi and Android settings.
+- Tap the clock to open the seven-day forecast. Swipe through the hours, tap a day or choose **Now**. The forecast closes after 10 seconds, or 30 seconds after you last touch it.
+- Choose **Note**, then tap a shortcut, type a message or choose **Draw**. Pick how long it stays before you tap a shortcut. Six hours is the default and **Forever** keeps it pinned.
+- To remove a pinned note, tap it and confirm with the red bin. Tap cancel or wait three seconds to keep it.
+- Hold two fingers on the screen for 1.5 seconds to open the menu: **Android home**, **Settings**, **Wi-Fi settings**, **Refresh** and **Connect phone**.
 
-## Pair a phone and set up a home
+## Connect a phone
+
+The frame serves its own settings panel over your Wi-Fi. The phone needs no app or account, but it must be on the same network.
 
 1. Hold two fingers on the frame and choose **Connect phone**.
-2. Scan the QR code within five minutes. Check all six digits on both screens. Only choose **Codes match** on the frame if they match.
-3. The phone uses the browser language. On a new installation, choose English or Polish for the frame and select a city from the search results. Check the time zone, then customise the four note shortcuts if you like. Names are optional and stay off the frame.
-4. Edit the slideshow and choose **Save changes**. Use **Refresh** on the frame to skip the wait for the next sync.
-5. Choose **Disconnect phone** when finished. The session expires 15 minutes after the scan.
+2. Scan the QR code within five minutes, or open the `http://` address shown under it. Check that the six digits match on both screens, then tap **Codes match** on the frame.
+3. The first time, choose English or Polish for the frame, search for your city and check the time zone. You can also add household names, which never appear on the frame, and change the four note shortcuts.
+4. Add or crop photos, or change the clock, winter theme or sleep schedule, then tap **Save changes**. The frame updates right away.
+5. Tap **Disconnect phone** when you are done. **Disconnect phones** on the frame ends every session. Sessions also end on their own after 15 minutes.
 
-Open the household section to change language or shortcuts. Choosing a city also updates the clock, daylight curve and sleep time zone.
+**Home and language** changes the language, city or shortcuts later. A new city updates the clock, weather, brightness curve and sleep schedule time zone.
 
-Keep the QR code, pairing URL and screenshots private. If the code expires, start again from the frame.
+The panel uses plain HTTP, so anyone who can watch your Wi-Fi traffic can see what you send. Use it only on a private network you trust, and keep QR codes, panel addresses and screenshots to yourself.
 
-## Hardware and recovery
+## Back up and restore
 
-The tested BLOW Frameo 79-702 has a 1280 × 800 display at 160 dpi, Allwinner A33, Mali-400 MP, 1 GB of RAM and Android 6.0.1 (API 23). Allow the app to modify system settings so the night schedule can change the screen timeout.
+The phone may resize or recompress new photos to fit the frame. Keep the originals separately. Backups preserve the files stored on the frame.
 
-If the frame is offline, check Wi-Fi from the two-finger menu. If you enabled LAN control, check [LAN health](../native/kiosk/README.md#verify-the-frame) before attempting an update.
+The **Backup** card downloads or restores a ZIP with `settings.json`, every photo and a `manifest.json` of SHA-256 checksums.
+
+- **Download backup**, then tap **Allow** on the frame within two minutes.
+- **Restore backup**, choose a ZIP, then tap **Restore** on the frame within two minutes. This replaces all current settings and photos.
+
+Back up before every app update or restore. To make sure a backup is usable, restore it, download a fresh one and compare the two with [`scripts/migrate.ts compare`](migration.md#4-check-the-round-trip).
+
+Backups are not encrypted and include photos, notes and your location. Store them somewhere private.
+
+## Hardware and troubleshooting
+
+The tested BLOW Frameo 79-702 has a 1280 × 800 screen at 160 dpi, an Allwinner A33 with Mali-400 MP graphics, 1 GB of RAM and Android 6.0.1 (API 23).
+
+- **Screen stays on at night:** grant **Modify system settings** to the app. See [device permissions](../android/README.md#device-permissions).
+- **No weather, or Connect phone asks for Wi-Fi:** open **Wi-Fi settings** from the two-finger menu. The panel only starts on a private Wi-Fi IPv4 address.
+- **Pairing code expired:** start again from **Connect phone**.
+- **Phone says frame settings changed:** someone saved first. Copy your edits, reload the panel and apply them again.
+- **Restore fails:** the current data stays untouched. Check that the ZIP is a Smart Ramka backup, and verify it with `node scripts/migrate.ts verify <backup.zip>`.
+
+The development LAN bridge on port 8765 is separate from the phone panel and only exists in builds made with `RAMKA_LAN_CONTROL=1`. See the [Android guide](../android/README.md#optional-development-lan-bridge).
