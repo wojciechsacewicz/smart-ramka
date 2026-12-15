@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { extractPhotoStageConfig } from '../../web/src/standby/PhotoStage';
 import {
   buildDemoWeatherSnapshot,
   detectIceRisk,
@@ -38,26 +37,6 @@ describe('standby weather intelligence', () => {
     };
     expect(detectIceRisk(warm)).toBeNull();
     expect(rainSummary(warm)).toContain('Bez opadów');
-  });
-
-  it('extracts photo stage config with 3h default and custom slideshow intervals', () => {
-    expect(extractPhotoStageConfig({ kind: 'palette', palette: 'dark' })).toEqual({
-      assetIds: [],
-      intervalMs: 10_800_000,
-      fit: 'cover',
-    });
-    expect(
-      extractPhotoStageConfig({
-        kind: 'slideshow',
-        assetIds: ['11111111-1111-4111-8111-111111111111'],
-        intervalSeconds: 10800,
-        fit: 'cover',
-      }),
-    ).toEqual({
-      assetIds: ['11111111-1111-4111-8111-111111111111'],
-      intervalMs: 10_800_000,
-      fit: 'cover',
-    });
   });
 
   it('enables winter theme automatically from Nov 15 through Jan 15 and maps temperature tones', () => {

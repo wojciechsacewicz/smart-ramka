@@ -5,7 +5,6 @@ import { WeatherIcon } from '../features/weather/WeatherIcon';
 import { solarTheme } from '../features/theme/solar';
 import { NoteComposer } from './NoteComposer';
 import { PerfHud } from './PerfHud';
-import { PhotoStage, extractPhotoStageConfig } from './PhotoStage';
 import { SlotClock } from './SlotClock';
 import { WeatherOverlay } from './WeatherOverlay';
 import { WinterOverlay } from './WinterOverlay';
@@ -41,11 +40,6 @@ export function StandByFrame() {
   const query = new URLSearchParams(search);
   const english = query.get('lang') === 'en';
   useEffect(() => { document.documentElement.lang = english ? 'en' : 'pl'; }, [english]);
-
-  const photoConfig = useMemo(
-    () => extractPhotoStageConfig(display.screensaver.background),
-    [display.screensaver.background],
-  );
 
   const themeParam = query.get('theme');
   const theme: 'day' | 'night' = themeParam === 'day' || themeParam === 'night' ? themeParam : solarTheme(now);
@@ -160,7 +154,12 @@ export function StandByFrame() {
       onClick={anyModalOpen ? undefined : openWeatherOverlay}
       aria-label="Smart Ramka"
     >
-      <PhotoStage config={photoConfig} />
+      <div className="sb-stage" aria-hidden="true">
+        <div className="sb-ambient-backdrop">
+          <div className="sb-ambient-horizon" />
+        </div>
+        <div className="sb-scrim" />
+      </div>
       {winterActive && <WinterOverlay />}
       {perfHudEnabled && <PerfHud />}
 
