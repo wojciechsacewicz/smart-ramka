@@ -12,6 +12,13 @@ import org.json.JSONObject;
 
 public final class WeatherTest {
   public static void main(String[] args) throws Exception {
+    if (!Forecast.CloseTarget.accepts(1207, 63, false)
+        || !Forecast.CloseTarget.accepts(1242, 62, false)
+        || !Forecast.CloseTarget.accepts(1264, 66, true)
+        || Forecast.CloseTarget.accepts(1159, 63, false)
+        || Forecast.CloseTarget.accepts(1207, 110, false)
+        || Forecast.CloseTarget.accepts(1207, 140, true))
+      throw new AssertionError("Forecast close touch target and release tolerance");
     for (String host : new String[] {"api.open-meteo.com", "geocoding-api.open-meteo.com"}) {
       javax.net.ssl.HttpsURLConnection connection = WeatherClient.openConnection(new java.net.URL("https://" + host), 10000);
       if (connection.getInstanceFollowRedirects()

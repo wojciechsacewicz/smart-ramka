@@ -55,7 +55,7 @@ final class LocalPhotoLoader {
       }
       BitmapFactory.Options opts = new BitmapFactory.Options();
       opts.inSampleSize = sample;
-      opts.inPreferredConfig = Bitmap.Config.RGB_565;
+      opts.inPreferredConfig = Bitmap.Config.ARGB_8888;
       return BitmapFactory.decodeFile(file.getAbsolutePath(), opts);
     } catch (Throwable t) {
       Log.w(TAG, "decodePhoto failed: " + t.getMessage());

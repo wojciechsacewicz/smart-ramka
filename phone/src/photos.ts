@@ -130,6 +130,8 @@ export function drawSlideToCanvas(
   const H = canvas.height;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
 
   ctx.fillStyle = '#050608';
   ctx.fillRect(0, 0, W, H);

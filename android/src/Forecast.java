@@ -15,6 +15,13 @@ import static app.smartramka.FrameModels.formatTemp;
 final class Forecast {
   static final RectF NOTE = new RectF(964, 32, 1160, 94);
   static final RectF CLOSE = new RectF(1176, 32, 1238, 94);
+  static final class CloseTarget {
+    static boolean accepts(float x, float y, boolean releasing) {
+      int slop = releasing ? 12 : 0;
+      return x >= 1168 - slop && x < 1260 + slop && y >= 12 - slop && y < 106 + slop;
+    }
+  }
+
   private static final int SOFT = 0xD6FFFFFF;
   private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG);
   private final WeatherGlyphs glyphs = new WeatherGlyphs();
@@ -146,7 +153,7 @@ final class Forecast {
 
   private Bitmap landscape(WeatherScene kind, boolean day, boolean full) {
     scene = kind;
-    Bitmap bitmap = Bitmap.createBitmap(full ? 1280 : 640, full ? 800 : 400, Bitmap.Config.RGB_565);
+    Bitmap bitmap = Bitmap.createBitmap(full ? 1280 : 640, full ? 800 : 400, Bitmap.Config.ARGB_8888);
     Canvas c = new Canvas(bitmap);
     if (!full) c.scale(.5f, .5f);
     sky(c, day);
@@ -490,7 +497,7 @@ final class Forecast {
     } else {
       try (InputStream stream = assets.open(asset)) {
         BitmapFactory.Options options = new BitmapFactory.Options();
-        options.inPreferredConfig = Bitmap.Config.RGB_565;
+        options.inPreferredConfig = Bitmap.Config.ARGB_8888;
         Bitmap sky = BitmapFactory.decodeStream(stream, null, options);
         if (sky == null) throw new IOException("Sky unavailable");
         c.drawBitmap(sky, 0, 0, p);

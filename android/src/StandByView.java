@@ -632,7 +632,7 @@ final class StandByView extends View implements Choreographer.FrameCallback {
       }
     }
     if (action == MotionEvent.ACTION_DOWN) {
-      closePressed = weatherOpen && Forecast.CLOSE.contains(x, y);
+      closePressed = weatherOpen && Forecast.CloseTarget.accepts(x, y, false);
       downOnHome = !weatherOpen;
       leaveNotePressed = weatherOpen && Forecast.NOTE.contains(x, y);
       noteCardPressed = !weatherOpen && !noteConfirmOpen && !noteDismissing
@@ -665,7 +665,7 @@ final class StandByView extends View implements Choreographer.FrameCallback {
         listener.onOpenNoteComposer();
         return true;
       }
-      if (wasClosePressed && Forecast.CLOSE.contains(x, y)) {
+      if (wasClosePressed && Forecast.CloseTarget.accepts(x, y, true)) {
         closeWeatherOverlay();
       }
       return true;
