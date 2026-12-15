@@ -28,6 +28,10 @@
   "include": [
     "src",
     "tests/unit",
+    "scripts",
+    "native/kiosk/*.ts",
+    "native/kiosk/tests/*.ts",
+    "tests/smoke",
     "vite.config.ts"
   ]
 }

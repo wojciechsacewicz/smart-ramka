@@ -13,7 +13,7 @@ cp -n wrangler.json wrangler.local.json
 
 - Edit only the ignored `wrangler.local.json`. Set `account_id`, the Worker `name`, the hostname in `routes[0].pattern` and your D1 database name and UUID. Keep the binding `RAMKA_DATA`. Use a domain on your Cloudflare account.
 - Add `"vars": { "CANONICAL_ORIGIN": "https://frame.example.org" }` at the top level, replacing the example with the same HTTPS host and no trailing slash.
-- Build the [Android kiosk](../native/kiosk/README.md) with `RAMKA_ORIGIN=https://frame.example.org bash native/kiosk/build.sh` using the same origin. Keep the `/ramka/` base path. Deploy the Worker first. Then install the APK and [pair a phone](frame-setup.md).
+- Build the [Android kiosk](../native/kiosk/README.md) with `RAMKA_ORIGIN=https://frame.example.org node native/kiosk/build.ts` using the same origin. Keep the `/ramka/` base path. Deploy the Worker first. Then install the APK and [pair a phone](frame-setup.md).
 - Provision a unique device key on hardware you administer. The kiosk reads 32 random bytes encoded as 43 unpadded base64url characters from its private `no_backup/device-key` file. An APK install alone cannot provision it.
 - Store `DEVICE_KEY_SHA256` as a Worker secret containing the lowercase hex SHA-256 digest of the 43 characters, without a newline. Set `SETTINGS_ENCRYPTION_KEY` to an independent 32-byte key encoded as unpadded base64url. Back it up privately. Losing it makes encrypted assets unreadable.
 

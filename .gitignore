@@ -13,8 +13,6 @@ test-results/
 *.tsbuildinfo
 .DS_Store
 *.log
-__pycache__/
-*.pyc
 .audit/
 .playwright-cli/
 

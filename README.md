@@ -12,7 +12,7 @@ Start with the [deployment guide](docs/deployment.md) to configure your Worker a
 
 ## Development
 
-Use Node 24 and pnpm 9. Run `pnpm install --frozen-lockfile`, then `pnpm dev`. Open the local address printed by Vite. The browser uses sample weather and clears demo notes on reload.
+Use Node 26 and pnpm 9. Run `pnpm install --frozen-lockfile`, then `pnpm dev`. Open the local address printed by Vite. The browser uses sample weather and clears demo notes on reload.
 
 [Architecture](docs/architecture.md) · [Running the tests](docs/deployment.md#verify-locally)
 

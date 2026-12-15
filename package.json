@@ -6,20 +6,20 @@
   "type": "module",
   "packageManager": "pnpm@9.15.9",
   "engines": {
-    "node": ">=24 <25"
+    "node": ">=26 <27"
   },
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p worker/tsconfig.json --noEmit",
-    "lint": "oxlint src worker tests",
+    "lint": "oxlint src worker tests scripts native/kiosk",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
-    "deploy": "bash scripts/deploy.sh",
-    "test:worker": "bash tests/smoke/worker.sh"
+    "deploy": "node scripts/deploy.ts",
+    "test:worker": "node tests/smoke/worker.ts"
   },
   "dependencies": {
     "qrcode": "^1.5.4",
@@ -32,7 +32,7 @@
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261013.1",
     "@playwright/test": "^1.63.0",
-    "@types/node": "^24.0.0",
+    "@types/node": "^26.6.12",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
